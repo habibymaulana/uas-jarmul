@@ -4,3 +4,8 @@ Thumbs.db
 *.log
 .env
 .env.local
+
+# Jangan upload screenshot lama di folder Latihan 1
+Latihan 1/*.png
+Latihan 1/*.jpg
+Latihan 1/*.jpeg

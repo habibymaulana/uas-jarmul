@@ -1,12 +1,10 @@
 <?php
 /**
- * Folio Jarmul — Vercel Serverless PHP Entry Point
+ * Pustaka Abdillah — Vercel Serverless PHP Entry Point
  *
- * Meneruskan seluruh permintaan HTTP ke front controller `app/router.php`.
- *
- * @package   FolioJarmul
+ * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   1.0.0
+ * @version   2.0.0
  */
 
 declare(strict_types=1);

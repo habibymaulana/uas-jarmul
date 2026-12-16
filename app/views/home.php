@@ -1,240 +1,206 @@
 <?php
 /**
- * Folio Jarmul — Halaman Beranda & Katalog Latihan 01–12
+ * Pustaka Abdillah — Ruang Baca & Rak Tugas Latihan 1–12
  *
- * @package   FolioJarmul
+ * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   1.0.0
+ * @version   2.0.0
  */
 
 declare(strict_types=1);
 
 /** @var array $config */
-/** @var array $catalog */
 /** @var array $filteredCatalog */
 /** @var array $categoryCounts */
-/** @var array $stats */
 /** @var string $activeCategory */
 /** @var string $searchQuery */
-/** @var string $viewMode */
-?>
 
-<section class="hero">
-    <div class="container hero-grid">
-        <div>
-            <div class="kicker">Arsip Praktikum · Latihan 01–12</div>
-            <h1 class="hero-title">
-                Katalog Karya &amp; Eksperimen <em>Jaringan Multimedia</em>.
-            </h1>
-            <p class="hero-lead">
-                Selamat datang di <strong><?= e($config['site_name']) ?></strong> — ruang kurasi editorial yang menghimpun seluruh rangkaian tugas praktikum dari Latihan 01 hingga Latihan 12 dalam satu portal berbasis PHP murni. Setiap karya dapat dikunjungi langsung, ditinjau dokumentasinya, serta diperiksa kode sumbernya.
-            </p>
+$isFiltering = ($activeCategory !== 'Semua' || $searchQuery !== '');
 
-            <div class="hero-byline">
-                <div class="byline-monogram" aria-hidden="true">MA</div>
-                <div>
-                    <span class="byline-name"><?= e($config['author_name']) ?></span>
-                    <span class="byline-role"><?= e($config['author_role']) ?> · Proyek UAS</span>
-                </div>
+$shelvesMeta = [
+    1 => [
+        'title' => 'Rak Pertama',
+        'range' => 'Latihan 1 – 4',
+        'note'  => 'Upload media, kuis API, pemindai jaringan, dan generator suara',
+    ],
+    2 => [
+        'title' => 'Rak Kedua',
+        'range' => 'Latihan 5 – 8',
+        'note'  => 'Permainan visi AI, catur web, pemutar musik, dan arcade',
+    ],
+    3 => [
+        'title' => 'Rak Ketiga',
+        'range' => 'Latihan 9 – 12',
+        'note'  => 'Catatan arsip, portal sejarah, Tetris klasik, dan CRUD produk',
+    ],
+];
+
+$renderCard = static function (array $item, bool $useShelfLayout): string {
+    $isWide = $useShelfLayout && (($item['layout'] ?? 'book-card') === 'wide-split');
+    $classes = ['book-card', 'spine-' . ($item['spine'] ?? 'terracotta')];
+    if ($isWide) {
+        $classes[] = 'wide-split';
+    } else {
+        $classes[] = 'book-card-vertical';
+    }
+    if ($useShelfLayout && isset($item['span'])) {
+        $classes[] = 'span-' . (int) $item['span'];
+    }
+
+    $hasCode = !empty($item['source_files']);
+    ob_start();
+    ?>
+    <article class="<?= e(implode(' ', $classes)) ?>">
+        <a href="/buka/<?= e((string) $item['id']) ?>" class="book-media">
+            <img src="<?= e(cover_url($item)) ?>" alt="<?= e($item['title']) ?>" loading="lazy">
+        </a>
+
+        <div class="book-body">
+            <div class="book-top">
+                <span class="book-num">Latihan <?= e($item['number']) ?></span>
+                <span class="book-cat"><?= e($item['category']) ?></span>
             </div>
 
-            <div class="hero-actions">
-                <a href="#katalog" class="btn btn-primary">Jelajahi Latihan 01–12 &darr;</a>
-                <a href="/tentang" class="btn btn-outline">Kolofon &amp; Struktur Kode</a>
-            </div>
-        </div>
+            <h3 class="book-title">
+                <a href="/buka/<?= e((string) $item['id']) ?>"><?= e($item['title']) ?></a>
+            </h3>
 
-        <figure class="hero-figure">
-            <img src="/assets/images/hero-editorial.jpg" alt="Ilustrasi editorial jaringan multimedia dan arsip karya Muhammad Abdillah">
-            <figcaption class="hero-caption">
-                <span>FIG. 01 — ARSIP JARINGAN &amp; MULTIMEDIA</span>
-                <span><?= e(strtoupper($config['author_name'])) ?></span>
-            </figcaption>
-        </figure>
-    </div>
-</section>
+            <p class="book-desc"><?= e($item['subtitle']) ?></p>
 
-<section class="stats-strip" aria-label="Ringkasan Arsip">
-    <div class="container stats-grid">
-        <div class="stat-cell">
-            <div class="stat-value"><?= e(sprintf('%02d', $stats['total'])) ?></div>
-            <div class="stat-label">Urutan Latihan Terdaftar</div>
-        </div>
-        <div class="stat-cell">
-            <div class="stat-value"><?= e(sprintf('%02d', $stats['active'])) ?></div>
-            <div class="stat-label">Karya Aktif &amp; Dapat Dikunjungi</div>
-        </div>
-        <div class="stat-cell">
-            <div class="stat-value"><?= e(sprintf('%02d', $stats['screenshots'])) ?></div>
-            <div class="stat-label">Dokumentasi Tangkapan Layar</div>
-        </div>
-        <div class="stat-cell">
-            <div class="stat-value">100%</div>
-            <div class="stat-label">Portal PHP Murni</div>
-        </div>
-    </div>
-</section>
-
-<section id="katalog" class="catalog-section">
-    <div class="container">
-        <div class="section-head">
-            <div>
-                <h2 class="section-title">Indeks Latihan 01–12</h2>
-                <p class="section-subtitle">
-                    Pilih salah satu nomor latihan untuk melihat pratinjau langsung, galeri tangkapan layar, atau membuka hasil tugas secara penuh.
-                </p>
-            </div>
-        </div>
-
-        <div class="controls-bar">
-            <div class="filter-pills" role="navigation" aria-label="Filter Kategori Latihan">
-                <?php foreach ($categoryCounts as $catName => $catCount): ?>
-                    <?php
-                    $isActive = ($activeCategory === $catName);
-                    $params   = [];
-                    if ($catName !== 'Semua') {
-                        $params['kategori'] = $catName;
-                    }
-                    if ($searchQuery !== '') {
-                        $params['q'] = $searchQuery;
-                    }
-                    if ($viewMode !== 'kartu') {
-                        $params['view'] = $viewMode;
-                    }
-                    $href = '/' . ($params ? '?' . http_build_query($params) : '') . '#katalog';
-                    ?>
-                    <a href="<?= e($href) ?>" class="filter-pill <?= $isActive ? 'active' : '' ?>">
-                        <span><?= e($catName) ?></span>
-                        <span class="filter-count"><?= e((string) $catCount) ?></span>
-                    </a>
+            <div class="book-tags">
+                <?php foreach ($item['tags'] as $tag): ?>
+                    <span class="book-tag"><?= e($tag) ?></span>
                 <?php endforeach; ?>
             </div>
 
-            <div class="controls-right">
-                <form action="/#katalog" method="GET" class="search-form">
+            <div class="book-actions">
+                <a href="/buka/<?= e((string) $item['id']) ?>" class="btn-open">
+                    Buka Tugas &rarr;
+                </a>
+                <?php if ($hasCode): ?>
+                    <a href="/buka/<?= e((string) $item['id']) ?>?mode=kode" class="btn-code">
+                        Lihat Kode
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </article>
+    <?php
+    return (string) ob_get_clean();
+};
+?>
+
+<section class="library-welcome">
+    <div class="wrap">
+        <div class="welcome-card">
+            <div>
+                <span class="welcome-pill">
+                    <span class="welcome-pill-dot" aria-hidden="true"></span>
+                    Koleksi Tugas · <?= e($config['course_name']) ?>
+                </span>
+
+                <h1 class="welcome-title">
+                    Selamat datang di ruang baca karya <em><?= e($config['author_name']) ?></em>.
+                </h1>
+
+                <p class="welcome-desc">
+                    Semua tugas praktikum dari <strong>Latihan 1 sampai Latihan 12</strong> tersusun rapi di rak berikut. Klik judul mana saja untuk langsung membuka dan mencobanya.
+                </p>
+
+                <form action="/#rak" method="GET" class="search-row">
                     <?php if ($activeCategory !== 'Semua'): ?>
                         <input type="hidden" name="kategori" value="<?= e($activeCategory) ?>">
-                    <?php endif; ?>
-                    <?php if ($viewMode !== 'kartu'): ?>
-                        <input type="hidden" name="view" value="<?= e($viewMode) ?>">
                     <?php endif; ?>
                     <input
                         type="search"
                         name="q"
                         value="<?= e($searchQuery) ?>"
-                        placeholder="Cari latihan, topik..."
-                        class="search-input"
-                        aria-label="Cari latihan"
+                        placeholder="Cari tugas, game, atau topik..."
+                        class="search-box"
+                        aria-label="Cari tugas"
                     >
-                    <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+                    <button type="submit" class="search-btn">Cari</button>
                 </form>
 
-                <?php
-                $baseParams = [];
-                if ($activeCategory !== 'Semua') {
-                    $baseParams['kategori'] = $activeCategory;
-                }
-                if ($searchQuery !== '') {
-                    $baseParams['q'] = $searchQuery;
-                }
-                $cardHref  = '/' . ($baseParams ? '?' . http_build_query($baseParams) : '') . '#katalog';
-                $indexHref = '/?' . http_build_query(array_merge($baseParams, ['view' => 'indeks'])) . '#katalog';
-                ?>
-                <div class="view-toggle" aria-label="Mode Tampilan">
-                    <a href="<?= e($cardHref) ?>" class="<?= $viewMode === 'kartu' ? 'active' : '' ?>">Kartu</a>
-                    <a href="<?= e($indexHref) ?>" class="<?= $viewMode === 'indeks' ? 'active' : '' ?>">Indeks</a>
+                <div class="filter-row" role="navigation" aria-label="Pilih Kategori">
+                    <?php foreach ($categoryCounts as $catName => $catCount): ?>
+                        <?php
+                        $params = [];
+                        if ($catName !== 'Semua') {
+                            $params['kategori'] = $catName;
+                        }
+                        if ($searchQuery !== '') {
+                            $params['q'] = $searchQuery;
+                        }
+                        $href = '/' . ($params ? '?' . http_build_query($params) : '') . '#rak';
+                        ?>
+                        <a href="<?= e($href) ?>" class="chip <?= $activeCategory === $catName ? 'active' : '' ?>">
+                            <span><?= e($catName) ?></span>
+                            <span class="chip-num"><?= e((string) $catCount) ?></span>
+                        </a>
+                    <?php endforeach; ?>
                 </div>
             </div>
+
+            <div class="welcome-art">
+                <img src="/assets/images/hero-editorial.jpg" alt="Ilustrasi ruang baca Pustaka Abdillah">
+            </div>
         </div>
+    </div>
+</section>
 
+<section id="rak" class="shelves-wrap">
+    <div class="wrap">
         <?php if (empty($filteredCatalog)): ?>
-            <div class="empty-box">
-                <h3 style="font-family:var(--font-serif);font-size:24px;margin:0 0 8px;">Tidak ada latihan yang cocok</h3>
-                <p style="color:var(--ink-soft);margin:0 0 18px;">
-                    Pencarian untuk "<strong><?= e($searchQuery) ?></strong>" pada kategori <strong><?= e($activeCategory) ?></strong> tidak menemukan hasil.
+            <div class="empty-state">
+                <h2 style="font-family:var(--font-display);font-size:26px;margin:0 0 8px;">Tugas tidak ditemukan</h2>
+                <p style="color:var(--ink-soft);margin:0 0 20px;">
+                    Tidak ada tugas yang cocok dengan pencarian "<strong><?= e($searchQuery) ?></strong>".
                 </p>
-                <a href="/#katalog" class="btn btn-primary btn-sm">Reset Filter</a>
+                <a href="/#rak" class="btn-open">Tampilkan Semua Tugas</a>
             </div>
-        <?php elseif ($viewMode === 'indeks'): ?>
-            <div class="index-table-wrap">
-                <table class="index-table">
-                    <thead>
-                        <tr>
-                            <th>No.</th>
-                            <th>Latihan &amp; Deskripsi</th>
-                            <th>Kategori</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($filteredCatalog as $item): ?>
-                            <tr>
-                                <td class="index-num"><?= e($item['number']) ?></td>
-                                <td>
-                                    <a href="/latihan/<?= e((string) $item['id']) ?>" class="index-title">
-                                        <?= e($item['title']) ?>
-                                    </a>
-                                    <span class="index-sub"><?= e($item['subtitle']) ?></span>
-                                </td>
-                                <td><span class="card-category"><?= e($item['category']) ?></span></td>
-                                <td>
-                                    <span class="status-badge status-<?= e($item['status']) ?>">
-                                        <?= e($item['status_label']) ?>
-                                    </span>
-                                </td>
-                                <td>
-                                    <div class="index-actions">
-                                        <a href="/latihan/<?= e((string) $item['id']) ?>" class="btn btn-outline btn-sm">Detail</a>
-                                        <a href="/hasil/<?= e((string) $item['id']) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-accent btn-sm">Hasil ↗</a>
-                                    </div>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
+
+        <?php elseif ($isFiltering): ?>
+            <div class="shelf-header">
+                <h2 class="shelf-title">
+                    Hasil Pilihan
+                    <span class="shelf-range"><?= e((string) count($filteredCatalog)) ?> tugas</span>
+                </h2>
+                <a href="/#rak" class="btn-code">Reset Pencarian &times;</a>
             </div>
-        <?php else: ?>
-            <div class="cards-grid">
+            <div class="filtered-grid">
                 <?php foreach ($filteredCatalog as $item): ?>
-                    <article class="work-card">
-                        <a href="/latihan/<?= e((string) $item['id']) ?>" class="card-media">
-                            <img src="<?= e(cover_url($item)) ?>" alt="Pratinjau <?= e($item['folder']) ?>: <?= e($item['title']) ?>" loading="lazy">
-                            <span class="card-index-badge">LATIHAN <?= e($item['number']) ?></span>
-                        </a>
-
-                        <div class="card-body">
-                            <div class="card-meta-row">
-                                <span class="card-category"><?= e($item['category']) ?></span>
-                                <span class="status-badge status-<?= e($item['status']) ?>">
-                                    <?= e($item['status_label']) ?>
-                                </span>
-                            </div>
-
-                            <h3 class="card-title">
-                                <a href="/latihan/<?= e((string) $item['id']) ?>"><?= e($item['title']) ?></a>
-                            </h3>
-
-                            <p class="card-desc"><?= e($item['subtitle']) ?></p>
-
-                            <div class="tag-list">
-                                <?php foreach ($item['tags'] as $tag): ?>
-                                    <span class="tag"><?= e($tag) ?></span>
-                                <?php endforeach; ?>
-                            </div>
-
-                            <div class="card-footer">
-                                <a href="/latihan/<?= e((string) $item['id']) ?>" class="card-link-detail">
-                                    Tinjau Karya &rarr;
-                                </a>
-                                <a href="/hasil/<?= e((string) $item['id']) ?>" target="_blank" rel="noopener noreferrer" class="card-link-run">
-                                    Buka Hasil ↗
-                                </a>
-                            </div>
-                        </div>
-                    </article>
+                    <?= $renderCard($item, false) ?>
                 <?php endforeach; ?>
             </div>
+
+        <?php else: ?>
+            <?php foreach ($shelvesMeta as $shelfNum => $meta): ?>
+                <?php
+                $shelfItems = array_values(array_filter(
+                    $filteredCatalog,
+                    static fn(array $item): bool => (int) ($item['shelf'] ?? 1) === $shelfNum
+                ));
+                if (empty($shelfItems)) {
+                    continue;
+                }
+                ?>
+                <div class="shelf-block">
+                    <div class="shelf-header">
+                        <h2 class="shelf-title">
+                            <?= e($meta['title']) ?>
+                            <span class="shelf-range"><?= e($meta['range']) ?></span>
+                        </h2>
+                        <p class="shelf-note"><?= e($meta['note']) ?></p>
+                    </div>
+
+                    <div class="shelf-grid">
+                        <?php foreach ($shelfItems as $item): ?>
+                            <?= $renderCard($item, true) ?>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         <?php endif; ?>
     </div>
 </section>

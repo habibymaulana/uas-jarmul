@@ -1,36 +1,24 @@
 <?php
 /**
- * Folio Jarmul — Fungsi Utilitas PHP Murni
+ * Pustaka Abdillah — Fungsi Utilitas PHP Murni
  *
- * Menangani sanitasi output HTML, resolusi URL aset dan media secara aman,
- * pembacaan berkas kode sumber, serta statistik katalog.
- *
- * @package   FolioJarmul
+ * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   1.0.0
+ * @version   2.0.0
  */
 
 declare(strict_types=1);
 
-/**
- * Escape teks agar aman ditampilkan pada HTML.
- */
 function e(string $value): string
 {
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/**
- * Membentuk URL media terproteksi untuk berkas di dalam folder Latihan 1–12.
- */
 function media_url(string $relativePath): string
 {
     return '/media?f=' . rawurlencode(ltrim($relativePath, '/'));
 }
 
-/**
- * Membentuk URL cover sebuah item katalog (baik dari /assets maupun /media).
- */
 function cover_url(array $item): string
 {
     if (($item['cover_type'] ?? 'asset') === 'media') {
@@ -39,15 +27,17 @@ function cover_url(array $item): string
     return '/' . ltrim($item['cover'], '/');
 }
 
-/**
- * Validasi dan resolusi jalur berkas agar selalu berada di dalam root proyek.
- */
 function resolve_safe_path(string $rootDir, string $relativePath): ?string
 {
     $cleaned = str_replace(["\0", '\\'], ['', '/'], $relativePath);
     $cleaned = ltrim($cleaned, '/');
 
     if ($cleaned === '' || str_contains($cleaned, '..')) {
+        return null;
+    }
+
+    // Pastikan gambar lama di folder Latihan 1 tidak pernah disajikan
+    if (preg_match('#^Latihan 1/.*\.(png|jpe?g|gif|webp)$#i', $cleaned)) {
         return null;
     }
 
@@ -68,9 +58,6 @@ function resolve_safe_path(string $rootDir, string $relativePath): ?string
     return $target;
 }
 
-/**
- * Mengirim berkas gambar/media secara aman dengan header MIME dan cache.
- */
 function serve_media_file(string $rootDir, string $relativePath): void
 {
     $allowedMime = [
@@ -88,7 +75,7 @@ function serve_media_file(string $rootDir, string $relativePath): void
     if ($fullPath === null) {
         http_response_code(404);
         header('Content-Type: text/plain; charset=UTF-8');
-        echo 'Berkas media tidak ditemukan.';
+        echo 'Berkas tidak ditemukan.';
         exit;
     }
 
@@ -107,12 +94,9 @@ function serve_media_file(string $rootDir, string $relativePath): void
     exit;
 }
 
-/**
- * Membaca berkas kode sumber (.php / .html / .css) untuk ditampilkan di penampil kode.
- */
 function read_source_file(string $rootDir, string $relativePath): ?array
 {
-    $allowedExt = ['php', 'html', 'htm', 'css', 'json', 'md'];
+    $allowedExt = ['php', 'html', 'htm', 'css', 'sql', 'json'];
     $fullPath   = resolve_safe_path($rootDir, $relativePath);
 
     if ($fullPath === null) {
@@ -141,9 +125,6 @@ function read_source_file(string $rootDir, string $relativePath): ?array
     ];
 }
 
-/**
- * Mengambil daftar kategori unik beserta jumlah latihan tiap kategori.
- */
 function get_category_counts(array $catalog): array
 {
     $counts = ['Semua' => count($catalog)];
@@ -154,9 +135,6 @@ function get_category_counts(array $catalog): array
     return $counts;
 }
 
-/**
- * Menyaring katalog berdasarkan kategori dan kata kunci pencarian.
- */
 function filter_catalog(array $catalog, string $category, string $query): array
 {
     $category = trim($category);
@@ -173,7 +151,6 @@ function filter_catalog(array $catalog, string $category, string $query): array
                 $item['folder'],
                 $item['title'],
                 $item['subtitle'],
-                $item['summary'],
                 $item['category'],
                 implode(' ', $item['tags']),
             ]), 'UTF-8');
@@ -185,31 +162,4 @@ function filter_catalog(array $catalog, string $category, string $query): array
 
         return true;
     }));
-}
-
-/**
- * Menghitung ringkasan statistik portofolio.
- */
-function get_portfolio_stats(array $catalog): array
-{
-    $liveCount = 0;
-    $demoCount = 0;
-    $screenshotTotal = 0;
-
-    foreach ($catalog as $item) {
-        if ($item['status'] === 'live') {
-            $liveCount++;
-        } elseif ($item['status'] === 'demo') {
-            $demoCount++;
-        }
-        $screenshotTotal += count($item['screenshots']);
-    }
-
-    return [
-        'total'       => count($catalog),
-        'active'      => $liveCount + $demoCount,
-        'live'        => $liveCount,
-        'demo'        => $demoCount,
-        'screenshots' => $screenshotTotal,
-    ];
 }
