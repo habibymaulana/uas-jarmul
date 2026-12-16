@@ -31,10 +31,10 @@ Portal katalog editorial yang menghimpun seluruh urutan tugas praktikum **Latiha
 
 ```text
 uas-jarmul/
-├── index.php                  # Front controller & router PHP utama
 ├── api/
 │   └── index.php              # Entry point Serverless PHP untuk Vercel
 ├── app/
+│   ├── router.php             # Front controller & router PHP utama
 │   ├── config.php             # Konfigurasi identitas & atribusi Muhammad Abdillah
 │   ├── catalog.php            # Registri terstruktur Latihan 01–12
 │   ├── helpers.php            # Utilitas sanitasi, media server, & pembaca kode
@@ -58,7 +58,7 @@ uas-jarmul/
 Pastikan PHP 8.1+ sudah terpasang, lalu jalankan perintah berikut di direktori proyek:
 
 ```bash
-php -S 127.0.0.1:8080 index.php
+php -S 127.0.0.1:8080 app/router.php
 ```
 
 Buka `http://127.0.0.1:8080` di peramban.

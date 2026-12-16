@@ -17,9 +17,9 @@
 
 declare(strict_types=1);
 
-$config  = require __DIR__ . '/app/config.php';
-$catalog = require __DIR__ . '/app/catalog.php';
-require_once __DIR__ . '/app/helpers.php';
+$config  = require __DIR__ . '/config.php';
+$catalog = require __DIR__ . '/catalog.php';
+require_once __DIR__ . '/helpers.php';
 
 $rootDir     = $config['root_dir'];
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
@@ -47,12 +47,13 @@ if ($requestPath !== '/' && str_ends_with($requestPath, '/')) {
  * Helper render halaman ke dalam template layout editorial utama.
  */
 $renderLayout = static function (string $viewFile, array $vars, string $pageTitle, string $activeNav) use ($config): void {
+    header('Content-Type: text/html; charset=UTF-8');
     extract($vars, EXTR_SKIP);
     ob_start();
-    require __DIR__ . '/app/views/' . $viewFile;
+    require __DIR__ . '/views/' . $viewFile;
     $contentHtml = (string) ob_get_clean();
 
-    require __DIR__ . '/app/views/layout.php';
+    require __DIR__ . '/views/layout.php';
     exit;
 };
 
@@ -82,6 +83,7 @@ if (preg_match('#^/hasil/(\d+)$#', $requestPath, $m)) {
     if ($mode === 'php_include' && !empty($item['entry_file'])) {
         $target = resolve_safe_path($rootDir, $item['entry_file']);
         if ($target !== null) {
+            header('Content-Type: text/html; charset=UTF-8');
             require $target;
             exit;
         }
@@ -97,7 +99,8 @@ if (preg_match('#^/hasil/(\d+)$#', $requestPath, $m)) {
     }
 
     if (($mode === 'php_demo' || $mode === 'archive_slot') && !empty($item['demo_view'])) {
-        require __DIR__ . '/app/views/' . $item['demo_view'];
+        header('Content-Type: text/html; charset=UTF-8');
+        require __DIR__ . '/views/' . $item['demo_view'];
         exit;
     }
 
@@ -193,6 +196,7 @@ if ($requestPath === '/' || $requestPath === '/index.php' || $requestPath === '/
 // FALLBACK 404
 // =========================================================================
 http_response_code(404);
+header('Content-Type: text/html; charset=UTF-8');
 $contentHtml = '<section class="detail-wrap"><div class="container"><div class="empty-box">'
     . '<div class="kicker" style="justify-content:center;">404 · TIDAK DITEMUKAN</div>'
     . '<h1 class="detail-title" style="font-size:36px;">Halaman Tidak Tersedia</h1>'
@@ -201,4 +205,4 @@ $contentHtml = '<section class="detail-wrap"><div class="container"><div class="
     . '</div></div></section>';
 $pageTitle = '404 Tidak Ditemukan';
 $activeNav = '';
-require __DIR__ . '/app/views/layout.php';
+require __DIR__ . '/views/layout.php';

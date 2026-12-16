@@ -40,10 +40,10 @@ declare(strict_types=1);
             </p>
 
 <pre class="tree-box">uas-jarmul/ (Folio Jarmul — Muhammad Abdillah)
-├── index.php                  # Front controller &amp; router PHP utama
 ├── api/
 │   └── index.php              # Entry point Serverless PHP untuk Vercel
 ├── app/
+│   ├── router.php             # Front controller &amp; router PHP utama
 │   ├── config.php             # Identitas situs &amp; atribusi Muhammad Abdillah
 │   ├── catalog.php            # Registri terstruktur Latihan 01–12
 │   ├── helpers.php            # Sanitasi, media server, &amp; pembaca kode
