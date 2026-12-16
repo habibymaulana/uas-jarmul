@@ -2,12 +2,9 @@
 /**
  * Pustaka Abdillah — Ruang Buka Tugas Langsung (/buka/{id})
  *
- * Menampilkan hasil tugas langsung layar penuh dengan bilah atas ringkas
- * untuk berpindah antar latihan atau melihat kode sumbernya.
- *
  * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   2.0.0
+ * @version   3.0.0
  */
 
 declare(strict_types=1);
@@ -30,41 +27,39 @@ declare(strict_types=1);
     <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,SOFT,wght@9..144,100,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/css/editorial.css">
 </head>
 <body class="reader-page">
     <header class="reader-bar">
         <div class="reader-left">
-            <a href="/" class="back-btn">&larr; Rak Tugas</a>
-            <div class="reader-title-group">
-                <span class="reader-badge">Latihan <?= e($item['number']) ?></span>
-                <h1 class="reader-title"><?= e($item['title']) ?></h1>
-            </div>
+            <a href="/" class="back-btn">&larr; Kembali</a>
+            <span class="reader-badge">LATIHAN <?= e($item['number']) ?></span>
+            <h1 class="reader-title"><?= e($item['title']) ?></h1>
         </div>
 
         <div class="reader-right">
             <?php if (!empty($item['source_files'])): ?>
-                <div class="mode-switch" role="navigation" aria-label="Pilih Tampilan">
+                <div class="reader-tabs" role="navigation" aria-label="Pilih Mode">
                     <a href="/buka/<?= e((string) $item['id']) ?>" class="<?= $mode === 'hasil' ? 'active' : '' ?>">Hasil</a>
                     <a href="/buka/<?= e((string) $item['id']) ?>?mode=kode" class="<?= $mode === 'kode' ? 'active' : '' ?>">Kode</a>
                 </div>
             <?php endif; ?>
 
-            <a href="/hasil/<?= e((string) $item['id']) ?>" target="_blank" rel="noopener noreferrer" class="gh-link" style="padding:6px 13px;font-size:13px;">
+            <a href="/hasil/<?= e((string) $item['id']) ?>" target="_blank" rel="noopener noreferrer" class="btn-outline-orange" style="padding:7px 13px;font-size:12.5px;">
                 Tab Baru ↗
             </a>
 
             <?php if ($prevItem !== null): ?>
-                <a href="/buka/<?= e((string) $prevItem['id']) ?>" class="nav-circle" title="Latihan <?= e($prevItem['number']) ?>: <?= e($prevItem['title']) ?>">&lsaquo;</a>
+                <a href="/buka/<?= e((string) $prevItem['id']) ?>" class="nav-square nav-square-prev" title="Latihan <?= e($prevItem['number']) ?>">&lsaquo;</a>
             <?php else: ?>
-                <span class="nav-circle disabled">&lsaquo;</span>
+                <span class="nav-square nav-square-prev disabled">&lsaquo;</span>
             <?php endif; ?>
 
             <?php if ($nextItem !== null): ?>
-                <a href="/buka/<?= e((string) $nextItem['id']) ?>" class="nav-circle" title="Latihan <?= e($nextItem['number']) ?>: <?= e($nextItem['title']) ?>">&rsaquo;</a>
+                <a href="/buka/<?= e((string) $nextItem['id']) ?>" class="nav-square nav-square-next" title="Latihan <?= e($nextItem['number']) ?>">&rsaquo;</a>
             <?php else: ?>
-                <span class="nav-circle disabled">&rsaquo;</span>
+                <span class="nav-square nav-square-next disabled">&rsaquo;</span>
             <?php endif; ?>
         </div>
     </header>

@@ -1,10 +1,10 @@
 <?php
 /**
- * Pustaka Abdillah — Layout Utama Perpustakaan
+ * Pustaka Abdillah — Layout Utama
  *
  * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   2.0.0
+ * @version   3.0.0
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ declare(strict_types=1);
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,500;0,9..144,100,600;1,9..144,100,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/assets/css/editorial.css">
 </head>
@@ -33,13 +33,24 @@ declare(strict_types=1);
     <header class="topbar">
         <div class="wrap topbar-inner">
             <a href="/" class="brand">
-                <span class="brand-icon" aria-hidden="true">P</span>
-                <span class="brand-name"><?= e($config['site_name']) ?></span>
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="4" width="7" height="16" rx="2" fill="#0E8190"/>
+                        <rect x="13" y="4" width="8" height="10" rx="2" fill="#E8681B"/>
+                        <circle cx="17" cy="18" r="2.5" fill="#F5EFD6"/>
+                    </svg>
+                </span>
+                <span class="brand-name">Pustaka <span>Abdillah</span></span>
             </a>
 
-            <div class="topbar-right">
-                <span class="author-chip"><?= e($config['author_name']) ?></span>
-                <a href="<?= e($config['repo_url']) ?>" target="_blank" rel="noopener noreferrer" class="gh-link">GitHub ↗</a>
+            <div class="user-pill">
+                <span class="user-avatar" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/>
+                    </svg>
+                </span>
+                <span><?= e($config['author_name']) ?></span>
             </div>
         </div>
     </header>
@@ -50,8 +61,8 @@ declare(strict_types=1);
 
     <footer class="site-footer">
         <div class="wrap footer-inner">
-            <span class="footer-brand"><?= e($config['site_name']) ?></span>
-            <span>Disusun oleh <strong><?= e($config['author_name']) ?></strong> · <?= e($config['course_name']) ?> · Latihan 1–12</span>
+            <span class="footer-brand">Pustaka <span>Abdillah</span></span>
+            <span><?= e($config['author_name']) ?> · <?= e($config['course_name']) ?> · Latihan 1–12</span>
         </div>
     </footer>
 </body>

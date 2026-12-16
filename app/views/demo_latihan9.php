@@ -1,10 +1,10 @@
 <?php
 /**
- * Folio Jarmul — Halaman Status Arsip Latihan 09
+ * Pustaka Abdillah — Halaman Status Latihan 09
  *
- * @package   FolioJarmul
+ * @package   PustakaAbdillah
  * @author    Muhammad Abdillah
- * @version   1.0.0
+ * @version   3.0.0
  */
 
 declare(strict_types=1);
@@ -14,7 +14,10 @@ declare(strict_types=1);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Latihan 09 — Slot Arsip · Muhammad Abdillah</title>
+    <title>Latihan 09 — Muhammad Abdillah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
             margin: 0;
@@ -22,53 +25,51 @@ declare(strict_types=1);
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #FAF8F4;
-            color: #18181B;
-            font-family: Georgia, "Times New Roman", serif;
-            padding: 28px;
+            background: #071D3B;
+            color: #FAF7EB;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            padding: 24px;
         }
-        .folio {
-            max-width: 560px;
+        .card {
+            max-width: 520px;
+            width: 100%;
+            background: #0C284E;
+            border: 1.5px solid #F5EFD6;
+            border-radius: 14px;
+            overflow: hidden;
             text-align: center;
-            background: #FFFFFF;
-            border: 1px solid #E4DFD5;
-            padding: 36px 32px;
-            border-radius: 6px;
         }
+        .card-head {
+            background: #F5EFD6;
+            color: #071D3B;
+            padding: 11px 20px;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+        }
+        .card-body { padding: 30px 28px; }
         img {
-            width: 260px;
+            width: 240px;
             max-width: 100%;
-            margin: 0 auto 22px;
-            border: 1px solid #E4DFD5;
-            border-radius: 4px;
+            margin: 0 auto 20px;
+            border-radius: 10px;
             display: block;
         }
-        .tag {
-            font-family: ui-monospace, monospace;
-            font-size: 11px;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: #9B3B26;
-            margin-bottom: 10px;
-        }
-        h1 { font-size: 28px; font-weight: 500; margin: 0 0 12px; }
-        p {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            font-size: 14.5px;
-            line-height: 1.7;
-            color: #52525B;
-            margin: 0;
-        }
+        h1 { font-size: 23px; font-weight: 800; margin: 0 0 10px; color: #FAF7EB; }
+        p { font-size: 14.5px; line-height: 1.65; color: #93B1D1; margin: 0; }
+        code { color: #F5EFD6; }
     </style>
 </head>
 <body>
-    <article class="folio">
-        <img src="/assets/images/archive-slot.jpg" alt="Slot Arsip Latihan 09">
-        <div class="tag">LATIHAN 09 &middot; ARSIP TERJADWAL</div>
-        <h1>Direktori Latihan 9 Belum Diisi</h1>
-        <p>
-            Folder <code>Latihan 9/</code> pada koleksi praktikum <strong>Muhammad Abdillah</strong> saat ini masih kosong. Slot ini tetap dicantumkan agar urutan katalog Latihan 01 hingga Latihan 12 tersusun lengkap dan siap menampilkan hasil begitu berkas ditambahkan.
-        </p>
+    <article class="card">
+        <div class="card-head">INFORMASI · LATIHAN 09</div>
+        <div class="card-body">
+            <img src="/assets/images/cover-slot9.svg" alt="Ilustrasi Latihan 09">
+            <h1>Folder Latihan 9 Masih Kosong</h1>
+            <p>
+                Direktori <code>Latihan 9/</code> milik <strong>Muhammad Abdillah</strong> belum berisi berkas tugas. Slot ini tetap disediakan agar urutan Latihan 1 sampai 12 tersusun lengkap.
+            </p>
+        </div>
     </article>
 </body>
 </html>

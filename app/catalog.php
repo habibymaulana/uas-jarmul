@@ -187,7 +187,7 @@ return [
         'subtitle'     => 'Folder Latihan 9 masih kosong dan siap diisi sewaktu-waktu.',
         'category'     => 'PHP & Web',
         'tags'         => ['Belum Diisi'],
-        'cover'        => 'assets/images/archive-slot.jpg',
+        'cover'        => 'assets/images/cover-slot9.svg',
         'cover_type'   => 'asset',
         'run_mode'     => 'archive_slot',
         'demo_view'    => 'demo_latihan9.php',

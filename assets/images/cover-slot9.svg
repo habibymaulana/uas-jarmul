@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#0C284E"/>
+  <!-- Minimalist Night Landscape Card (directly echoing reference bottom-left card) -->
+  <rect x="110" y="64" width="420" height="272" rx="16" fill="#071D3B" stroke="#F5EFD6" stroke-width="2"/>
+  <path d="M180 120 A28 28 0 1 0 218 156 A22 22 0 1 1 180 120 Z" fill="#0E8190"/>
+  <path d="M110 278 Q215 206 318 250 T530 226 L530 320 Q530 336 514 336 L126 336 Q110 336 110 320 Z" fill="#0E8190"/>
+  <circle cx="296" cy="366" r="5" fill="#1D4B82"/>
+  <circle cx="320" cy="366" r="5" fill="#E8681B"/>
+  <circle cx="344" cy="366" r="5" fill="#1D4B82"/>
+</svg>

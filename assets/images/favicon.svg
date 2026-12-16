@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#B94E32"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="600" fill="#FBF9F5">P</text>
+  <rect width="64" height="64" rx="14" fill="#071D3B"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" stroke="#F5EFD6" stroke-width="2"/>
+  <rect x="14" y="14" width="16" height="36" rx="4" fill="#0E8190"/>
+  <rect x="34" y="14" width="16" height="22" rx="4" fill="#E8681B"/>
+  <circle cx="42" cy="44" r="6" fill="#F5EFD6"/>
 </svg>

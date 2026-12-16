@@ -25,16 +25,15 @@ $maxBytes = 2 * 1024 * 1024; // 2 MB
  */
 $getDefaultAssets = static function (): array {
     $spriteSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">'
-        . '<rect width="160" height="100" rx="10" fill="#F5EFE6"/>'
-        . '<circle cx="52" cy="50" r="24" fill="#C45C3E"/>'
-        . '<rect x="86" y="30" width="44" height="40" rx="8" fill="#2E5E4E"/>'
-        . '<circle cx="108" cy="50" r="9" fill="#FBF9F5"/>'
+        . '<rect width="160" height="100" rx="10" fill="#F5EFD6"/>'
+        . '<circle cx="114" cy="34" r="14" fill="#E8681B"/>'
+        . '<path d="M0 80 Q44 48 84 68 T160 58 L160 100 L0 100 Z" fill="#E8681B"/>'
         . '</svg>';
 
     $bgSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">'
-        . '<rect width="160" height="100" rx="10" fill="#EBF0EC"/>'
-        . '<path d="M0 78 Q40 42 80 62 T160 52 L160 100 L0 100 Z" fill="#3D6B59"/>'
-        . '<circle cx="122" cy="30" r="14" fill="#D48B3B"/>'
+        . '<rect width="160" height="100" rx="10" fill="#071D3B"/>'
+        . '<path d="M40 30 A14 14 0 1 0 58 46 A11 11 0 1 1 40 30 Z" fill="#0E8190"/>'
+        . '<path d="M0 78 Q50 52 96 68 T160 56 L160 100 L0 100 Z" fill="#0E8190"/>'
         . '</svg>';
 
     return [
@@ -185,87 +184,85 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUB
     <title>Manajemen Aset Game &amp; Web Multimedia — Muhammad Abdillah</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 28px 18px 48px;
-            background: #FBF9F5;
-            color: #24211E;
-            font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #071D3B;
+            color: #FAF7EB;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
             line-height: 1.6;
         }
-        .wrap { max-width: 900px; margin: 0 auto; }
+        .wrap { max-width: 920px; margin: 0 auto; }
         .card {
-            background: #FFFFFF;
-            border: 1px solid #E8E1D5;
-            border-radius: 18px;
-            padding: 28px 30px;
+            background: #0C284E;
+            border: 1.5px solid #173F73;
+            border-radius: 14px;
+            padding: 26px 28px;
             margin-bottom: 22px;
         }
         .eyebrow {
             display: inline-block;
             font-size: 12px;
-            font-weight: 600;
-            color: #B44B2F;
-            background: #F8ECE7;
+            font-weight: 800;
+            color: #071D3B;
+            background: #F5EFD6;
             padding: 4px 12px;
-            border-radius: 999px;
-            margin-bottom: 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
         }
         h1 {
-            font-family: "Fraunces", Georgia, serif;
-            font-size: 30px;
-            font-weight: 600;
+            font-size: 28px;
+            font-weight: 800;
             margin: 0 0 6px;
-            color: #1F1C19;
+            color: #FAF7EB;
         }
-        .sub { margin: 0 0 22px; color: #676058; font-size: 14.5px; }
+        .sub { margin: 0 0 22px; color: #93B1D1; font-size: 14.5px; }
         .alert {
             padding: 12px 16px;
-            border-radius: 12px;
+            border-radius: 8px;
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
             margin-bottom: 18px;
         }
-        .alert-success { background: #EAF4EE; color: #1E5C3E; border: 1px solid #C5E2D1; }
-        .alert-error { background: #FCECEB; color: #A32A22; border: 1px solid #F2C7C4; }
+        .alert-success { background: rgba(14, 129, 144, 0.2); color: #F5EFD6; border: 1.5px solid #0E8190; }
+        .alert-error { background: rgba(232, 104, 27, 0.2); color: #FAF7EB; border: 1.5px solid #E8681B; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-        label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; color: #3A3530; }
+        label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; color: #F5EFD6; }
         input[type="text"], input[type="file"] {
             width: 100%;
             padding: 11px 14px;
-            border: 1px solid #D9D0C3;
-            border-radius: 10px;
+            border: 1.5px solid #F5EFD6;
+            border-radius: 8px;
             font-family: inherit;
             font-size: 14px;
-            background: #FCFBF8;
-            color: #24211E;
+            background: #071D3B;
+            color: #FAF7EB;
         }
-        input[type="text"]:focus { outline: none; border-color: #B44B2F; background: #FFFFFF; }
+        input[type="text"]::placeholder { color: #7C9CBE; }
+        input[type="text"]:focus { outline: none; border-color: #E8681B; }
         .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 10px 20px;
-            border-radius: 999px;
-            border: 1px solid transparent;
+            padding: 10px 22px;
+            border-radius: 8px;
+            border: 1.5px solid transparent;
             font-family: inherit;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             text-decoration: none;
-            transition: all 0.18s ease;
+            transition: all 0.16s ease;
         }
-        .btn-primary { background: #24211E; color: #FBF9F5; }
-        .btn-primary:hover { background: #B44B2F; }
-        .btn-soft { background: #F4EFE6; color: #4A433C; border-color: #E2D9CB; }
-        .btn-soft:hover { background: #EAE2D5; }
-        .btn-danger { background: #FCECEB; color: #A32A22; padding: 6px 12px; font-size: 12.5px; }
-        .btn-danger:hover { background: #A32A22; color: #FFFFFF; }
+        .btn-primary { background: #E8681B; color: #FAF7EB; }
+        .btn-primary:hover { background: #F57B30; }
+        .btn-danger { background: transparent; color: #E8681B; border-color: #E8681B; padding: 6px 12px; font-size: 12.5px; }
+        .btn-danger:hover { background: #E8681B; color: #FAF7EB; }
         .list-head {
             display: flex;
             align-items: center;
@@ -275,63 +272,67 @@ $esc = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUB
             margin-bottom: 18px;
         }
         .list-head h2 {
-            font-family: "Fraunces", Georgia, serif;
-            font-size: 22px;
+            font-size: 20px;
+            font-weight: 700;
             margin: 0;
+            color: #FAF7EB;
         }
         .pills { display: flex; gap: 6px; flex-wrap: wrap; }
         .pill {
-            padding: 6px 14px;
-            border-radius: 999px;
+            padding: 7px 14px;
+            border-radius: 7px;
             font-size: 13px;
-            font-weight: 500;
+            font-weight: 700;
             text-decoration: none;
-            color: #5C554E;
-            background: #F4EFE6;
+            color: #F5EFD6;
+            background: #071D3B;
+            border: 1.5px solid #173F73;
         }
-        .pill.active { background: #24211E; color: #FBF9F5; }
+        .pill.active { background: #F5EFD6; color: #071D3B; border-color: #F5EFD6; }
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th {
             text-align: left;
             padding: 12px 14px;
-            background: #F6F1E9;
-            color: #5E564E;
+            background: #F5EFD6;
+            color: #071D3B;
             font-size: 12.5px;
-            font-weight: 600;
-            border-bottom: 1px solid #E5DDD0;
+            font-weight: 800;
         }
-        th:first-child { border-radius: 10px 0 0 10px; }
-        th:last-child { border-radius: 0 10px 10px 0; }
-        td { padding: 14px; border-bottom: 1px solid #EFE9DF; vertical-align: middle; }
+        th:first-child { border-radius: 8px 0 0 8px; }
+        th:last-child { border-radius: 0 8px 8px 0; }
+        td { padding: 14px; border-bottom: 1px solid #173F73; vertical-align: middle; color: #FAF7EB; }
         tr:last-child td { border-bottom: none; }
         .thumb {
-            width: 78px;
-            height: 52px;
+            width: 82px;
+            height: 54px;
             object-fit: cover;
-            border-radius: 10px;
-            border: 1px solid #E5DDD0;
-            background: #FBF9F5;
+            border-radius: 8px;
+            border: 1.5px solid #173F73;
+            background: #071D3B;
             display: block;
         }
         audio { height: 34px; max-width: 190px; }
         .badge {
             display: inline-block;
-            padding: 3px 9px;
-            border-radius: 999px;
+            padding: 3px 10px;
+            border-radius: 6px;
             font-size: 11.5px;
-            font-weight: 600;
-            background: #F4EFE6;
-            color: #4D463F;
+            font-weight: 800;
+            background: #0E8190;
+            color: #FAF7EB;
         }
         .row-actions { display: flex; gap: 8px; align-items: center; }
         .link-open {
             font-size: 13px;
-            font-weight: 600;
-            color: #2E5E4E;
+            font-weight: 700;
+            color: #F5EFD6;
             text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 7px;
+            background: #0E8190;
         }
-        .link-open:hover { text-decoration: underline; }
+        .link-open:hover { background: #1397A8; }
         @media (max-width: 680px) {
             .form-grid { grid-template-columns: 1fr; }
             .card { padding: 20px; }
