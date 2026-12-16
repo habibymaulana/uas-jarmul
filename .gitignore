@@ -1,0 +1,6 @@
+.DS_Store
+.vercel
+Thumbs.db
+*.log
+.env
+.env.local

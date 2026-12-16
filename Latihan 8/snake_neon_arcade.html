@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Neon Arcade</title>
+<style>
+:root {
+  --bg-color: #060913;
+  --panel-bg: rgba(15, 23, 42, .75);
+  --neon-green: #10b981;
+  --neon-green-glow: rgba(16, 185, 129, .6);
+  --neon-pink: #ec4899;
+  --neon-cyan: #06b6d4;
+  --text-main: #e3f4e6;
+  --text-sub: #94a3b8;
+  --border-color: #1e293b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg-color); color: var(--text-main); min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1rem; overflow-x: hidden; touch-action: manipulation;
+}
+.arcade-title {
+  font-size: 1.5rem; font-weight: 900; letter-spacing: 2px; color: var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green-glow); display: flex; align-items: center; gap: .5rem;
+}
+header, main { width: 100%; max-width: 480px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.pink-text { color: var(--neon-pink); text-shadow: 0 0 10px rgba(236,72,153,.6); }
+.cyan-text { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(6,182,212,.6); }
+.controls-top { display: flex; align-items: center; gap: .5rem; }
+button, select {
+  background: #1e293b; color: var(--text-main); border: 1px solid #334155;
+  padding: .55rem .8rem; border-radius: .5rem; font-size: .85rem; font-weight: 600;
+  cursor: pointer; transition: all .15s ease;
+}
+button:hover, select:hover { background: #334155; border-color: var(--neon-green); }
+button:active { transform: scale(.96); }
+select { color: var(--neon-green); outline: none; }
+main { display: flex; flex-direction: column; align-items: center; }
+.score-bar {
+  width: 100%; background: var(--panel-bg); border: 1px solid var(--border-color);
+  backdrop-filter: blur(8px); border-top-left-radius: .75rem; border-top-right-radius: .75rem;
+  padding: .75rem 1rem; display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.score-box { display: flex; flex-direction: column; }
+.score-label { font-size: .65rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 1px; }
+.score-value { font-family: monospace; font-size: 1.25rem; font-weight: bold; }
+.canvas-wrapper {
+  position: relative; width: 100%; aspect-ratio: 1 / 1; border: 1px solid rgba(16,185,129,.5);
+  box-shadow: 0 0 20px var(--neon-green-glow); border-radius: .75rem; overflow: hidden;
+  background: #04060d; touch-action: none;
+}
+canvas { display: block; width: 100%; height: 100%; }
+.overlay {
+  position: absolute; inset: 0; background: rgba(4,6,13,.88); backdrop-filter: blur(4px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 1.5rem; text-align: center; z-index: 10; transition: opacity .2s ease;
+}
+.overlay.hidden { display: none; }
+.overlay h2 { font-size: 1.4rem; margin-bottom: .5rem; }
+.overlay p { font-size: .85rem; color: var(--text-sub); margin-bottom: 1.25rem; max-width: 260px; line-height: 1.4; }
+.btn-primary {
+  background: var(--neon-green); color: #04060d; font-weight: 800; padding: .75rem 1.5rem;
+  border-radius: .6rem; border: none; box-shadow: 0 0 15px var(--neon-green-glow);
+}
+.btn-primary:hover { background: #34d399; }
+.final-score-card {
+  background: rgba(30,41,59,.6); border: 1px solid var(--border-color);
+  border-radius: .5rem; padding: 1rem 1.25rem; width: 100%; max-width: 240px; margin-bottom: 1.25rem;
+}
+.final-score-row { display: flex; justify-content: space-between; font-size: .85rem; margin: .25rem 0; }
+.action-bar { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; }
+.instructions { font-size: .75rem; color: var(--text-sub); }
+.kbd { background: #1e293b; border: 1px solid #334155; padding: .1rem .3rem; border-radius: .2rem; color: var(--text-main); }
+.dpad-container { width: 100%; max-width: 220px; margin-top: .75rem; display: grid; grid-template-columns: repeat(3,1fr); gap: .4rem; }
+.dpad-btn {
+  aspect-ratio: 1; background: rgba(30,41,59,.7); border: 1.5px solid #334155;
+  border-radius: .5rem; display: flex; align-items: center; justify-content: center;
+  color: var(--text-main); font-size: 1.2rem; cursor: pointer;
+}
+.dpad-btn:active { background: var(--neon-green-glow); border-color: var(--neon-green); }
+.dpad-center { background: transparent; border: none; }
+footer { font-size: .7rem; color: var(--text-sub); margin-top: .75rem; text-align: center; }
+@media (min-width: 600px) { body { padding: 1.5rem; } .arcade-title { font-size: 1.7rem; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="arcade-title"><span aria-hidden="true">▣</span> SNAKE <span class="pink-text">NEON</span></div>
+  <div class="controls-top">
+    <button id="soundToggle" type="button" aria-label="Matikan suara">♫ <span id="soundText">Audio On</span></button>
+    <select id="difficultySelect" aria-label="Pilih tingkat kesulitan">
+      <option value="EASY">Pelan</option>
+      <option value="MEDIUM" selected>Normal</option>
+      <option value="HARD">Cepat</option>
+      <option value="INSANE">Gila!</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <div class="score-bar">
+    <div class="score-box"><span class="score-label">Skor</span><span id="scoreDisplay" class="score-value cyan-text">0000</span></div>
+    <div class="score-box" style="align-items:flex-end"><span class="score-label">Skor Terbaik</span><span id="highScoreDisplay" class="score-value pink-text">0000</span></div>
+  </div>
+
+  <div class="canvas-wrapper" id="canvasWrapper">
+    <canvas id="gameCanvas" width="400" height="400" aria-label="Area permainan Snake"></canvas>
+
+    <div id="startOverlay" class="overlay">
+      <h2 class="cyan-text">SIAP BERMAIN?</h2>
+      <p>Gunakan tombol WASD atau Arrow pada keyboard untuk bergerak. Kamu juga bisa menggunakan D-pad layar.</p>
+      <button id="startButton" class="btn-primary" type="button">MULAI GAME</button>
+    </div>
+
+    <div id="pauseOverlay" class="overlay hidden">
+      <h2 class="pink-text">GAME DIJEDA</h2>
+      <p>Tekan tombol di bawah untuk melanjutkan permainan.</p>
+      <button id="resumeButton" class="btn-primary" type="button">LANJUTKAN</button>
+    </div>
+
+    <div id="gameOverOverlay" class="overlay hidden">
+      <h2 class="pink-text">GAME OVER</h2>
+      <p id="gameOverReason">Kamu menabrak rintangan!</p>
+      <div class="final-score-card">
+        <div class="final-score-row"><span>Skor Akhir:</span><strong id="finalScore" class="cyan-text">0</strong></div>
+        <div class="final-score-row"><span>Skor Terbaik:</span><strong id="finalHighScore" class="pink-text">0</strong></div>
+      </div>
+      <button id="restartButton" class="btn-primary" type="button">COBA LAGI</button>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button id="pauseButton" type="button">Ⅱ &nbsp; Pause</button>
+    <div class="instructions">Arah: <span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span> / Arrow</div>
+  </div>
+
+  <div class="dpad-container" aria-label="Kontrol arah">
+    <div></div><button class="dpad-btn" data-dir="up" aria-label="Atas">▲</button><div></div>
+    <button class="dpad-btn" data-dir="left" aria-label="Kiri">◀</button><div class="dpad-btn dpad-center"></div><button class="dpad-btn" data-dir="right" aria-label="Kanan">▶</button>
+    <div></div><button class="dpad-btn" data-dir="down" aria-label="Bawah">▼</button><div></div>
+  </div>
+</main>
+<footer>Pure Vanilla HTML5 &amp; Native Web Audio API</footer>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  // DOM Elements
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const highScoreDisplay = document.getElementById('highScoreDisplay');
+  const finalScore = document.getElementById('finalScore');
+  const finalHighScore = document.getElementById('finalHighScore');
+  const gameOverReason = document.getElementById('gameOverReason');
+  const startOverlay = document.getElementById('startOverlay');
+  const pauseOverlay = document.getElementById('pauseOverlay');
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const startButton = document.getElementById('startButton');
+  const resumeButton = document.getElementById('resumeButton');
+  const restartButton = document.getElementById('restartButton');
+  const pauseButton = document.getElementById('pauseButton');
+  const soundToggle = document.getElementById('soundToggle');
+  const soundText = document.getElementById('soundText');
+  const difficultySelect = document.getElementById('difficultySelect');
+
+  // Konfigurasi permainan
+  const GRID_SIZE = 20;
+  const SPEED_SETTINGS = { EASY: 160, MEDIUM: 120, HARD: 85, INSANE: 55 };
+  let tileSize = canvas.width / GRID_SIZE;
+  let snake = [];
+  let food = { x: 0, y: 0, type: 'normal' };
+  let direction = { x: 1, y: 0 };
+  let nextDirection = { x: 1, y: 0 };
+  let score = 0;
+  let highScore = Number(localStorage.getItem('snake_neon_highscore')) || 0;
+  let gameInterval = null;
+  let isRunning = false;
+  let isPaused = false;
+  let soundEnabled = true;
+  let currentSpeed = SPEED_SETTINGS.MEDIUM;
+  let audioCtx = null;
+
+  function updateScoreUI() {
+    scoreDisplay.textContent = String(score).padStart(4, '0');
+    highScoreDisplay.textContent = String(highScore).padStart(4, '0');
+  }
+
+  // Audio dibuat secara sintetis, tanpa file eksternal
+  function initAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playSoundEffect(type) {
+    if (!soundEnabled) return;
+    initAudioContext();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'eat') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      osc.start(now); osc.stop(now + 0.09);
+    } else if (type === 'eat-special') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(659.25, now);
+      osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.start(now); osc.stop(now + 0.15);
+    } else if (type === 'gameover') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(60, now + 0.3);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, now);
+      gain.gain.setValueAtTime(0.05, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.start(now); osc.stop(now + 0.03);
+    }
+  }
+
+  function spawnFood() {
+    let valid = false;
+    while (!valid) {
+      const fx = Math.floor(Math.random() * GRID_SIZE);
+      const fy = Math.floor(Math.random() * GRID_SIZE);
+      const onSnake = snake.some(segment => segment.x === fx && segment.y === fy);
+      if (!onSnake) {
+        food = { x: fx, y: fy, type: Math.random() < 0.2 ? 'special' : 'normal' };
+        valid = true;
+      }
+    }
+  }
+
+  function resetGame() {
+    snake = [
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 }
+    ];
+    direction = { x: 1, y: 0 };
+    nextDirection = { x: 1, y: 0 };
+    score = 0;
+    updateScoreUI();
+    spawnFood();
+    draw();
+  }
+
+  function startGame() {
+    playSoundEffect('click');
+    resetGame();
+    startOverlay.classList.add('hidden');
+    gameOverOverlay.classList.add('hidden');
+    pauseOverlay.classList.add('hidden');
+    isRunning = true;
+    isPaused = false;
+    currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(gameLoop, currentSpeed);
+  }
+
+  function pauseGame() {
+    if (!isRunning) return;
+    playSoundEffect('click');
+    isPaused = !isPaused;
+    if (isPaused) {
+      clearInterval(gameInterval);
+      pauseOverlay.classList.remove('hidden');
+    } else {
+      pauseOverlay.classList.add('hidden');
+      gameInterval = setInterval(gameLoop, currentSpeed);
+    }
+  }
+
+  function triggerGameOver(reason) {
+    isRunning = false;
+    isPaused = false;
+    clearInterval(gameInterval);
+    playSoundEffect('gameover');
+    if (score > highScore) {
+      highScore = score;
+      localStorage.setItem('snake_neon_highscore', String(highScore));
+      updateScoreUI();
+    }
+    gameOverReason.textContent = reason || 'Kamu menabrak rintangan!';
+    finalScore.textContent = score;
+    finalHighScore.textContent = highScore;
+    gameOverOverlay.classList.remove('hidden');
+  }
+
+  function setDirection(x, y) {
+    // Mencegah ular berbalik langsung ke arah tubuhnya sendiri
+    if (x !== 0 && direction.x === -x) return;
+    if (y !== 0 && direction.y === -y) return;
+    nextDirection = { x, y };
+  }
+
+  function gameLoop() {
+    direction = { ...nextDirection };
+    const head = {
+      x: snake[0].x + direction.x,
+      y: snake[0].y + direction.y
+    };
+
+    // Tabrakan dengan dinding
+    if (head.x < 0 || head.x >= GRID_SIZE || head.y < 0 || head.y >= GRID_SIZE) {
+      triggerGameOver('Kamu menabrak dinding!');
+      return;
+    }
+
+    // Tabrakan dengan tubuh sendiri
+    const hitBody = snake.some((segment, index) =>
+      index !== snake.length - 1 && segment.x === head.x && segment.y === head.y
+    );
+    if (hitBody) {
+      triggerGameOver('Kamu menabrak ekor sendiri!');
+      return;
+    }
+
+    snake.unshift(head);
+
+    // Memakan makanan
+    if (head.x === food.x && head.y === food.y) {
+      if (food.type === 'special') {
+        score += 30;
+        playSoundEffect('eat-special');
+      } else {
+        score += 10;
+        playSoundEffect('eat');
+      }
+      if (score > highScore) highScore = score;
+      updateScoreUI();
+      spawnFood();
+    } else {
+      snake.pop();
+    }
+    draw();
+  }
+
+  // Menggambar seluruh elemen permainan pada Canvas
+  function draw() {
+    const w = canvas.width;
+    const h = canvas.height;
+    tileSize = w / GRID_SIZE;
+    ctx.fillStyle = '#04060d';
+    ctx.fillRect(0, 0, w, h);
+
+    // Garis grid
+    ctx.strokeStyle = '#101a27';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= GRID_SIZE; i++) {
+      ctx.beginPath(); ctx.moveTo(i * tileSize, 0); ctx.lineTo(i * tileSize, h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * tileSize); ctx.lineTo(w, i * tileSize); ctx.stroke();
+    }
+
+    // Makanan
+    const fx = food.x * tileSize + tileSize / 2;
+    const fy = food.y * tileSize + tileSize / 2;
+    if (food.type === 'special') {
+      ctx.shadowBlur = 12; ctx.shadowColor = '#ec4899'; ctx.fillStyle = '#ec4899';
+      ctx.beginPath(); ctx.arc(fx, fy, tileSize * .32, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.shadowBlur = 8; ctx.shadowColor = '#10b981'; ctx.fillStyle = '#10b981';
+      ctx.fillRect(food.x * tileSize + 3, food.y * tileSize + 3, tileSize - 6, tileSize - 6);
+    }
+    ctx.shadowBlur = 0;
+
+    // Ular
+    snake.forEach((segment, index) => {
+      ctx.fillStyle = index === 0 ? '#34d399' : (index % 2 === 0 ? '#10b981' : '#059669');
+      ctx.shadowBlur = index === 0 ? 10 : 0;
+      ctx.shadowColor = '#34d399';
+      const x = segment.x * tileSize + 1;
+      const y = segment.y * tileSize + 1;
+      const size = tileSize - 2;
+      ctx.fillRect(x, y, size, size);
+
+      // Mata pada kepala ular
+      if (index === 0) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#04060d';
+        const offset = 4, eyeSize = 3;
+        let eye1 = { x: x + offset, y: y + offset };
+        let eye2 = { x: x + size - offset - eyeSize, y: y + offset };
+        if (direction.x === 1) {
+          eye1 = { x: x + size - offset - eyeSize, y: y + offset };
+          eye2 = { x: x + size - offset - eyeSize, y: y + size - offset - eyeSize };
+        } else if (direction.x === -1) {
+          eye1 = { x: x + offset, y: y + offset };
+          eye2 = { x: x + offset, y: y + size - offset - eyeSize };
+        } else if (direction.y === 1) {
+          eye1 = { x: x + offset, y: y + size - offset - eyeSize };
+          eye2 = { x: x + size - offset - eyeSize, y: y + size - offset - eyeSize };
+        } else {
+          eye1 = { x: x + offset, y: y + offset };
+          eye2 = { x: x + size - offset - eyeSize, y: y + offset };
+        }
+        ctx.fillRect(eye1.x, eye1.y, eyeSize, eyeSize);
+        ctx.fillRect(eye2.x, eye2.y, eyeSize, eyeSize);
+      }
+    });
+    ctx.shadowBlur = 0;
+  }
+
+  // Keyboard: Arrow dan WASD
+  function handleKeydown(event) {
+    const key = event.key.toLowerCase();
+    const controlledKeys = ['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d',' '];
+    if (controlledKeys.includes(key)) event.preventDefault();
+
+    if ((key === 'enter' || key === ' ') && !isRunning) {
+      if (!gameOverOverlay.classList.contains('hidden') || !startOverlay.classList.contains('hidden')) startGame();
+      return;
+    }
+    if (key === 'escape' || key === 'p') {
+      if (isRunning) pauseGame();
+      return;
+    }
+
+    switch (key) {
+      case 'arrowup': case 'w': setDirection(0, -1); break;
+      case 'arrowdown': case 's': setDirection(0, 1); break;
+      case 'arrowleft': case 'a': setDirection(-1, 0); break;
+      case 'arrowright': case 'd': setDirection(1, 0); break;
+    }
+  }
+
+  // Tombol D-pad
+  document.querySelectorAll('.dpad-btn[data-dir]').forEach(button => {
+    button.addEventListener('click', () => {
+      const dirs = {
+        up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]
+      };
+      const [x, y] = dirs[button.dataset.dir];
+      setDirection(x, y);
+      playSoundEffect('click');
+    });
+  });
+
+  // Kontrol swipe pada layar sentuh
+  let touchStartX = 0, touchStartY = 0;
+  canvas.addEventListener('touchstart', event => {
+    touchStartX = event.changedTouches[0].screenX;
+    touchStartY = event.changedTouches[0].screenY;
+  }, { passive: true });
+
+  canvas.addEventListener('touchend', event => {
+    const diffX = event.changedTouches[0].screenX - touchStartX;
+    const diffY = event.changedTouches[0].screenY - touchStartY;
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+      if (Math.abs(diffX) > 20) setDirection(diffX > 0 ? 1 : -1, 0);
+    } else if (Math.abs(diffY) > 20) {
+      setDirection(0, diffY > 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  // Tombol aksi
+  startButton.addEventListener('click', startGame);
+  restartButton.addEventListener('click', startGame);
+  resumeButton.addEventListener('click', pauseGame);
+  pauseButton.addEventListener('click', pauseGame);
+
+  // Mute / Unmute
+  soundToggle.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    soundText.textContent = soundEnabled ? 'Audio On' : 'Audio Off';
+    soundToggle.setAttribute('aria-label', soundEnabled ? 'Matikan suara' : 'Aktifkan suara');
+    if (soundEnabled) playSoundEffect('click');
+  });
+
+  // Mengubah tingkat kesulitan saat permainan berjalan
+  difficultySelect.addEventListener('change', () => {
+    playSoundEffect('click');
+    if (isRunning && !isPaused) {
+      currentSpeed = SPEED_SETTINGS[difficultySelect.value] || SPEED_SETTINGS.MEDIUM;
+      clearInterval(gameInterval);
+      gameInterval = setInterval(gameLoop, currentSpeed);
+    }
+  });
+
+  // Inisialisasi tampilan awal
+  window.addEventListener('keydown', handleKeydown);
+  highScoreDisplay.textContent = String(highScore).padStart(4, '0');
+  updateScoreUI();
+  resetGame();
+});
+</script>
+</body>
+</html>

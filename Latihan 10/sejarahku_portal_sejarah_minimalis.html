@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sejarahku — Arsip Sejarah Indonesia & Dunia</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (Serif Editorial) & Inter (Sans Bersih) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF9F6',
+            ink: '#1A1A1A',
+            accent: '#9E472A',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased selection:bg-accent/15 selection:text-accent">
+
+  <!-- 1. NAVIGASI MINIMALIS -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#" onclick="resetFilters(event)" class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-ink">
+        Sejarahku<span class="text-accent">.</span>
+      </a>
+
+      <!-- Tab Kategori -->
+      <nav class="flex items-center gap-1 sm:gap-2" aria-label="Filter Wilayah">
+        <button
+          data-cat="all"
+          class="cat-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-ink text-paper transition-colors"
+        >
+          Semua
+        </button>
+        <button
+          data-cat="indonesia"
+          class="cat-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition-colors"
+        >
+          Indonesia
+        </button>
+        <button
+          data-cat="internasional"
+          class="cat-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition-colors"
+        >
+          Internasional
+        </button>
+      </nav>
+
+      <!-- Pencarian Sederhana -->
+      <div class="relative w-32 sm:w-48">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Cari sejarah..."
+          class="w-full pl-3 pr-7 py-1.5 text-xs sm:text-sm bg-transparent border-b border-stone-300 focus:border-accent focus:outline-none placeholder-stone-400 transition-colors"
+        />
+        <svg class="w-3.5 h-3.5 text-stone-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-5 sm:px-8">
+
+    <!-- 2. HERO SECTION SEDERHANA -->
+    <section class="py-14 sm:py-20 border-b border-stone-200/80">
+      <div class="max-w-2xl space-y-5">
+        <div class="flex items-center gap-3 text-xs font-medium tracking-widest uppercase text-accent">
+          <span>Sorotan Utama</span>
+          <span>•</span>
+          <span>17 Agustus 1945</span>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight text-ink">
+          Proklamasi Kemerdekaan & Lahirnya Republik Indonesia
+        </h1>
+
+        <p class="text-stone-600 text-base sm:text-lg leading-relaxed">
+          Di halaman sederhana Jalan Pegangsaan Timur No. 56, selembar teks singkat mengakhiri berabad-abad kolonialisme dan membuka babak baru kedaulatan bangsa di panggung dunia.
+        </p>
+
+        <div class="pt-2">
+          <button
+            onclick="openArticle('featured')"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent text-white text-sm font-medium hover:bg-accent/90 transition-colors"
+          >
+            Baca Artikel
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GRID ARTIKEL SEJARAH (3 KOLOM) -->
+    <section class="py-14 sm:py-20">
+      <div class="flex items-baseline justify-between mb-10">
+        <h2 class="font-serif text-2xl font-bold text-ink">Arsip Pilihan</h2>
+        <span id="resultCount" class="text-xs text-stone-500">Menampilkan 6 artikel</span>
+      </div>
+
+      <!-- Grid 3 Kolom -->
+      <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-12">
+        <!-- Kartu dirender via JavaScript -->
+      </div>
+
+      <!-- State Kosong -->
+      <div id="emptyState" class="hidden py-16 text-center space-y-3">
+        <p class="font-serif text-xl text-stone-700">Artikel tidak ditemukan.</p>
+        <button onclick="resetFilters(event)" class="text-xs font-medium text-accent underline">
+          Tampilkan semua artikel
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 5. FOOTER MINIMALIS -->
+  <footer class="border-t border-stone-200/80 py-10 mt-8">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+      <p class="font-serif text-sm font-semibold text-ink">Sejarahku<span class="text-accent">.</span></p>
+      <p>Catatan ringkas sejarah Indonesia & peradaban dunia.</p>
+    </div>
+  </footer>
+
+  <!-- 4. MODAL PEMBACA ARTIKEL BERSIH -->
+  <div
+    id="articleModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-ink/40 backdrop-blur-[2px]"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="relative w-full max-w-xl max-h-[85vh] overflow-y-auto bg-paper rounded-2xl border border-stone-200 shadow-xl p-6 sm:p-10">
+      <button
+        onclick="closeModal()"
+        aria-label="Tutup artikel"
+        class="float-right text-xs font-medium text-stone-500 hover:text-ink px-2.5 py-1 rounded-full border border-stone-200 transition-colors"
+      >
+        Tutup ✕
+      </button>
+
+      <div id="modalBody" class="clear-both pt-2 space-y-5">
+        <!-- Isi artikel muncul di sini -->
+      </div>
+    </div>
+  </div>
+
+  <!-- DATA & LOGIKA INTERAKTIF -->
+  <script>
+    const featuredArticle = {
+      id: 'featured',
+      category: 'indonesia',
+      categoryLabel: 'Indonesia',
+      year: '1945',
+      title: 'Proklamasi Kemerdekaan & Lahirnya Republik Indonesia',
+      excerpt: 'Selembar naskah singkat di Pegangsaan Timur yang menandai berdirinya negara berdaulat.',
+      content: [
+        'Menyusul menyerahnya Jepang kepada Sekutu pada pertengahan Agustus 1945, terjadi kekosongan kekuasaan di Nusantara. Para pemuda mendesak Soekarno dan Mohammad Hatta untuk segera memproklamasikan kemerdekaan tanpa menunggu janji pemerintah pendudukan.',
+        'Setelah melalui perundingan semalam suntuk di kediaman Laksamana Tadashi Maeda, naskah proklamasi dirumuskan secara ringkas dan diketik oleh Sayuti Melik. Pada Jumat pagi, 17 Agustus 1945 pukul 10.00 WIB, Soekarno membacakan teks tersebut di Jalan Pegangsaan Timur No. 56, Jakarta.',
+        'Kabar kemerdekaan segera menyebar melalui siaran radio, surat kabar, dan kurir ke seluruh penjuru kepulauan, memicu gelombang perjuangan diplomasi maupun fisik untuk mempertahankan kedaulatan Republik.'
+      ]
+    };
+
+    const articles = [
+      {
+        id: 'majapahit',
+        category: 'indonesia',
+        categoryLabel: 'Indonesia',
+        year: '1293 – 1527',
+        title: 'Kejayaan Maritim Kemaharajaan Majapahit',
+        excerpt: 'Berpusat di Trowulan, Majapahit menyatukan jaringan dagang Nusantara dari Sumatra hingga Maluku.',
+        content: [
+          'Didirikan oleh Raden Wijaya setelah berhasil memukul mundur pasukan Mongol pada 1293, Majapahit tumbuh menjadi kemaharajaan agraris sekaligus maritim terbesar di Asia Tenggara.',
+          'Pada masa pemerintahan Hayam Wuruk dengan Mahapatih Gajah Mada, wilayah pengaruh Majapahit membentang luas sebagaimana dicatat dalam Kakawin Nagarakretagama karya Mpu Prapanca.',
+          'Pelabuhan-pelabuhan di pesisir utara Jawa menjadi simpul penting perdagangan rempah, beras, dan keramik yang menghubungkan Nusantara dengan Tiongkok, India, serta Timur Tengah.'
+        ]
+      },
+      {
+        id: 'mesir-kuno',
+        category: 'internasional',
+        categoryLabel: 'Internasional',
+        year: '± 3100 SM',
+        title: 'Peradaban Mesir Kuno di Tepian Sungai Nil',
+        excerpt: 'Lahirnya hieroglif, arsitektur piramida, dan sistem kalender matahari di lembah subur Afrika Utara.',
+        content: [
+          'Banjir tahunan Sungai Nil yang teratur memungkinkan masyarakat Mesir Kuno mengembangkan pertanian surplus, tata kota, serta birokrasi terpusat di bawah kepemimpinan Firaun.',
+          'Bangsa Mesir menciptakan aksara hieroglif di atas lembaran papirus, memetakan kalender 365 hari, serta membangun monumen monumental seperti Piramida Agung Giza yang bertahan lebih dari empat milenium.'
+        ]
+      },
+      {
+        id: 'sumpah-pemuda',
+        category: 'indonesia',
+        categoryLabel: 'Indonesia',
+        year: '28 Oktober 1928',
+        title: 'Sumpah Pemuda & Kelahiran Bahasa Persatuan',
+        excerpt: 'Ikrar lintas daerah di Batavia yang merumuskan satu tanah air, satu bangsa, dan satu bahasa Indonesia.',
+        content: [
+          'Sebelum tahun 1928, pergerakan melawan kolonialisme masih bersifat kedaerahan seperti Jong Java, Jong Sumatranen Bond, dan Jong Celebes.',
+          'Dalam Kongres Pemuda II di Batavia, para perwakilan pemuda menyepakati ikrar bersejarah yang menegaskan identitas kebangsaan Indonesia serta mengukuhkan Bahasa Indonesia sebagai bahasa persatuan. Pada momen ini pula lagu Indonesia Raya karya W.R. Supratman pertama kali diperdengarkan.'
+        ]
+      },
+      {
+        id: 'revolusi-industri',
+        category: 'internasional',
+        categoryLabel: 'Internasional',
+        year: '1760 – 1840',
+        title: 'Revolusi Industri & Era Mesin Uap',
+        excerpt: 'Transformasi besar dari tenaga tangan menuju mekanisasi pabrik yang mengubah wajah ekonomi global.',
+        content: [
+          'Bermula di Inggris pada paruh kedua abad ke-18, penyempurnaan mesin uap oleh James Watt serta inovasi alat pemintal tekstil memicu peralihan drastis dari produksi rumahan ke sistem pabrik.',
+          'Jalur kereta api dan kapal uap memangkas waktu tempuh antarwilayah, mempercepat urbanisasi, dan membentuk tatanan ekonomi modern di seluruh dunia.'
+        ]
+      },
+      {
+        id: 'borobudur',
+        category: 'indonesia',
+        categoryLabel: 'Indonesia',
+        year: 'Abad ke-8 M',
+        title: 'Candi Borobudur & Mahakarya Dinasti Syailendra',
+        excerpt: 'Monumen batu vulkanik dengan ribuan panel relief yang merekam kehidupan masyarakat Jawa Kuno.',
+        content: [
+          'Dibangun tanpa menggunakan semen, Candi Borobudur tersusun dari sekitar dua juta balok batu andesit yang saling mengunci di atas bukit di Lembah Kedu, Magelang.',
+          'Selain mencerminkan kosmologi Buddha Mahayana melalui tiga tingkatan spiritual, 2.672 panel reliefnya menjadi ensiklopedia visual mengenai arsitektur rumah, alat musik, hingga kapal layar bercadik Nusantara.'
+        ]
+      },
+      {
+        id: 'tembok-berlin',
+        category: 'internasional',
+        categoryLabel: 'Internasional',
+        year: '9 November 1989',
+        title: 'Runtuhnya Tembok Berlin & Akhir Perang Dingin',
+        excerpt: 'Simbol pemisah Eropa selama hampir tiga dekade akhirnya dirobohkan oleh gelombang aspirasi warga.',
+        content: [
+          'Didirikan pada tahun 1961, Tembok Berlin membelah kota Berlin menjadi bagian Barat dan Timur sebagai simbol nyata ketegangan ideologis Perang Dingin.',
+          'Setelah serangkaian demonstrasi damai di Jerman Timur, gerbang perbatasan dibuka pada malam 9 November 1989. Warga dari kedua sisi memanjat dan merobohkan tembok tersebut, membuka jalan bagi reunifikasi Jerman pada tahun berikutnya.'
+        ]
+      }
+    ];
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    function renderArticles() {
+      const grid = document.getElementById('articlesGrid');
+      const emptyState = document.getElementById('emptyState');
+      const resultCount = document.getElementById('resultCount');
+      const q = searchQuery.toLowerCase().trim();
+
+      const filtered = articles.filter((item) => {
+        const matchCat = activeCategory === 'all' || item.category === activeCategory;
+        const matchQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.excerpt.toLowerCase().includes(q) ||
+          item.year.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+
+      resultCount.textContent = `Menampilkan ${filtered.length} artikel`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered
+        .map(
+          (item) => `
+          <article
+            onclick="openArticle('${item.id}')"
+            class="group cursor-pointer flex flex-col justify-between border-t border-stone-200 pt-5 hover:border-accent transition-colors"
+          >
+            <div>
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span class="font-medium text-accent">${item.categoryLabel}</span>
+                <span class="text-stone-400">${item.year}</span>
+              </div>
+
+              <h3 class="font-serif text-xl font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                ${item.title}
+              </h3>
+
+              <p class="text-sm text-stone-600 mt-2.5 leading-relaxed line-clamp-2">
+                ${item.excerpt}
+              </p>
+            </div>
+
+            <div class="mt-4 text-xs font-medium text-stone-400 group-hover:text-ink transition-colors">
+              Baca selengkapnya →
+            </div>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    function openArticle(id) {
+      const article = id === 'featured' ? featuredArticle : articles.find((a) => a.id === id);
+      if (!article) return;
+
+      const modal = document.getElementById('articleModal');
+      const body = document.getElementById('modalBody');
+
+      body.innerHTML = `
+        <div class="flex items-center gap-2.5 text-xs font-medium text-accent">
+          <span>${article.categoryLabel}</span>
+          <span>•</span>
+          <span class="text-stone-500">${article.year}</span>
+        </div>
+
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight">
+          ${article.title}
+        </h2>
+
+        <div class="space-y-4 pt-2 text-sm sm:text-base text-stone-700 leading-relaxed border-t border-stone-200">
+          ${article.content.map((p) => `<p>${p}</p>`).join('')}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('articleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function resetFilters(e) {
+      if (e) e.preventDefault();
+      activeCategory = 'all';
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      updateCategoryButtons();
+      renderArticles();
+    }
+
+    function updateCategoryButtons() {
+      document.querySelectorAll('.cat-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-cat') === activeCategory;
+        btn.className = isActive
+          ? 'cat-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium bg-ink text-paper transition-colors'
+          : 'cat-btn px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-stone-600 hover:text-ink transition-colors';
+      });
+    }
+
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-cat');
+        updateCategoryButtons();
+        renderArticles();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderArticles();
+    });
+
+    document.getElementById('articleModal').addEventListener('click', (e) => {
+      if (e.target.id === 'articleModal') closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Render awal
+    renderArticles();
+  </script>
+</body>
+</html>
